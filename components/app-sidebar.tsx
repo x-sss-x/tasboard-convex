@@ -21,7 +21,6 @@ import {
   CheckSquare,
   Setting07Icon,
   Plus,
-  Box,
   Target,
   Triangle,
 } from "@hugeicons/core-free-icons";
@@ -125,13 +124,9 @@ function ProjectList() {
   return projects.map((item) => (
     <SidebarMenuItem key={item.id}>
       <Collapsible>
-        <SidebarMenuButton>
-          <HugeiconsIcon icon={Target} />
-          {item.name}
-        </SidebarMenuButton>
         <CollapsibleTrigger
           render={
-            <SidebarMenuAction className="[&>svg]:size-2 group">
+            <SidebarMenuAction className="[&>svg]:size-2 left-1 group ">
               <HugeiconsIcon
                 className="fill-foreground/25 rotate-90 transition-transform duration-200 group-data-panel-open:rotate-180"
                 icon={Triangle}
@@ -139,6 +134,10 @@ function ProjectList() {
             </SidebarMenuAction>
           }
         />
+        <SidebarMenuButton className="pl-6">
+          <HugeiconsIcon icon={Target} />
+          {item.name}
+        </SidebarMenuButton>
 
         <CollapsibleContent>
           <SidebarMenuSub>
