@@ -7,10 +7,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { BellDotIcon, ChevronRight } from "@hugeicons/core-free-icons";
 
 import { api } from "@/convex/_generated/api";
-import { Doc, Id } from "@/convex/_generated/dataModel";
+import { Id } from "@/convex/_generated/dataModel";
 
 import { NewTaskDialog } from "./_components/new-task-dialog";
-import { TaskRow } from "./_components/task-row";
+import { TaskRow, TaskRowItem } from "./_components/task-row";
 
 export default function TrackPage() {
   const { trackId } = useParams<{ trackId: string }>();
@@ -31,7 +31,7 @@ export default function TrackPage() {
   }, [track?.project?.name]);
 
   const sortedTasks = useMemo(() => {
-    if (!tasks) return [] as Doc<"tasks">[];
+    if (!tasks) return [] as TaskRowItem[];
     return [...tasks].sort((a, b) => a._creationTime - b._creationTime);
   }, [tasks]);
 

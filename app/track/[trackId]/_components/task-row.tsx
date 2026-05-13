@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useMutation } from "convex/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MoreHorizontal, Trash2 } from "@hugeicons/core-free-icons";
 
 import { api } from "@/convex/_generated/api";
 import { Doc } from "@/convex/_generated/dataModel";
+import { useDeviceName } from "@/hooks/use-device-name";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,19 +27,22 @@ import {
   formatTaskDate,
   priorityLabel,
   statusLabel,
-} from "./task-meta";
+} from "@/components/task-meta";
+
+export type TaskRowItem = Doc<"tasks"> & { labels?: Doc<"labels">[] };
 
 export function TaskRow({
   task,
   taskNumber,
   projectShortCode,
 }: {
-  task: Doc<"tasks">;
+  task: TaskRowItem;
   taskNumber: number;
   projectShortCode: string;
 }) {
   const updateTask = useMutation(api.task.update);
   const removeTask = useMutation(api.task.remove);
+  const deviceName = useDeviceName();
 
   const isDone = task.status === "done";
 
@@ -58,9 +63,11 @@ export function TaskRow({
         renderIcon={(v) => <StatusIcon status={v} />}
         renderLabel={(v) => statusLabel(v)}
         onChange={(v) =>
-          updateTask({ taskId: task._id, body: { status: v } }).catch((e) =>
-            console.log(e),
-          )
+          updateTask({
+            taskId: task._id,
+            body: { status: v },
+            deviceName,
+          }).catch((e) => console.log(e))
         }
         ariaLabel="Change status"
       />
@@ -71,22 +78,48 @@ export function TaskRow({
         renderIcon={(v) => <PriorityIcon priority={v} />}
         renderLabel={(v) => priorityLabel(v)}
         onChange={(v) =>
-          updateTask({ taskId: task._id, body: { priority: v } }).catch((e) =>
-            console.log(e),
-          )
+          updateTask({
+            taskId: task._id,
+            body: { priority: v },
+            deviceName,
+          }).catch((e) => console.log(e))
         }
         ariaLabel="Change priority"
       />
 
-      <span
+      <Link
+        href={`/task/${task._id}`}
         className={cn(
-          "min-w-0 flex-1 truncate font-medium text-foreground",
+          "min-w-0 flex-1 truncate font-medium text-foreground hover:underline",
           isDone && "text-muted-foreground line-through",
         )}
         title={task.title}
       >
         {task.title}
-      </span>
+      </Link>
+
+      {task.labels && task.labels.length > 0 && (
+        <div className="hidden shrink-0 items-center gap-1 sm:flex">
+          {task.labels.slice(0, 3).map((label) => (
+            <span
+              key={label._id}
+              className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-1.5 py-0.5 text-[0.65rem] text-muted-foreground"
+            >
+              <span
+                aria-hidden
+                className="size-1.5 rounded-full"
+                style={{ backgroundColor: label.color }}
+              />
+              {label.name}
+            </span>
+          ))}
+          {task.labels.length > 3 && (
+            <span className="text-[0.65rem] text-muted-foreground">
+              +{task.labels.length - 3}
+            </span>
+          )}
+        </div>
+      )}
 
       <span
         className={cn(
@@ -94,7 +127,7 @@ export function TaskRow({
           isDone && "line-through",
         )}
       >
-        {formatTaskDate(task.endDate) ?? "—"}
+        {formatTaskDate(task.dueDate) ?? "—"}
       </span>
 
       <DropdownMenu>

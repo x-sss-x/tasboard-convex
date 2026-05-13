@@ -8,6 +8,7 @@ import { useMutation } from "convex/react";
 
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { useDeviceName } from "@/hooks/use-device-name";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -39,15 +40,14 @@ import {
   TaskStatus,
   priorityLabel,
   statusLabel,
-} from "./task-meta";
+} from "@/components/task-meta";
 
 const newTaskSchema = z.object({
   title: z.string().min(2, "Minimum 2 characters required"),
   description: z.string().optional(),
   status: z.enum(["todo", "in_progress", "done"]),
   priority: z.enum(["low", "medium", "high"]),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+  dueDate: z.string().optional(),
 });
 
 type NewTaskValues = z.infer<typeof newTaskSchema>;
@@ -61,6 +61,7 @@ function toTimestamp(value: string | undefined): number | null {
 export function NewTaskDialog({ trackId }: { trackId: Id<"tracks"> }) {
   const [open, setOpen] = useState(false);
   const createTask = useMutation(api.task.create);
+  const deviceName = useDeviceName();
 
   const form = useForm<NewTaskValues>({
     resolver: zodResolver(newTaskSchema),
@@ -69,8 +70,7 @@ export function NewTaskDialog({ trackId }: { trackId: Id<"tracks"> }) {
       description: "",
       status: "todo",
       priority: "medium",
-      startDate: "",
-      endDate: "",
+      dueDate: "",
     },
   });
 
@@ -82,8 +82,8 @@ export function NewTaskDialog({ trackId }: { trackId: Id<"tracks"> }) {
         description: data.description || undefined,
         status: data.status,
         priority: data.priority,
-        startDate: toTimestamp(data.startDate),
-        endDate: toTimestamp(data.endDate),
+        dueDate: toTimestamp(data.dueDate),
+        deviceName,
       });
       form.reset();
       setOpen(false);
@@ -165,32 +165,18 @@ export function NewTaskDialog({ trackId }: { trackId: Id<"tracks"> }) {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <Controller
-                control={form.control}
-                name="startDate"
-                render={({ field }) => (
-                  <Field>
-                    <FieldLabel className="text-xs text-muted-foreground">
-                      Start date
-                    </FieldLabel>
-                    <Input type="date" {...field} />
-                  </Field>
-                )}
-              />
-              <Controller
-                control={form.control}
-                name="endDate"
-                render={({ field }) => (
-                  <Field>
-                    <FieldLabel className="text-xs text-muted-foreground">
-                      End date
-                    </FieldLabel>
-                    <Input type="date" {...field} />
-                  </Field>
-                )}
-              />
-            </div>
+            <Controller
+              control={form.control}
+              name="dueDate"
+              render={({ field }) => (
+                <Field>
+                  <FieldLabel className="text-xs text-muted-foreground">
+                    Due date
+                  </FieldLabel>
+                  <Input type="date" {...field} />
+                </Field>
+              )}
+            />
           </FieldGroup>
           <Field className="mt-4">
             <DialogFooter>

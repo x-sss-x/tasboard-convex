@@ -8,7 +8,11 @@
  * @module
  */
 
+import type * as activity from "../activity.js";
+import type * as comment from "../comment.js";
+import type * as label from "../label.js";
 import type * as project from "../project.js";
+import type * as subtask from "../subtask.js";
 import type * as task from "../task.js";
 import type * as track from "../track.js";
 
@@ -19,7 +23,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  activity: typeof activity;
+  comment: typeof comment;
+  label: typeof label;
   project: typeof project;
+  subtask: typeof subtask;
   task: typeof task;
   track: typeof track;
 }>;
