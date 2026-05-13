@@ -8,7 +8,9 @@
  * @module
  */
 
-import type * as myFunctions from "../myFunctions.js";
+import type * as project from "../project.js";
+import type * as task from "../task.js";
+import type * as track from "../track.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +19,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  myFunctions: typeof myFunctions;
+  project: typeof project;
+  task: typeof task;
+  track: typeof track;
 }>;
 
 /**
