@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "convex dev --start 'next dev'",
-    "build": "convex deploy --cmd 'next build'",
-    "start": "next start",
+    "dev": "convex dev --start 'bun --bun next dev'",
+    "build": "bun --bun next build",
+    "start": "bun --bun next start",
     "lint": "eslint . --ignore-pattern \"convex/_generated/**\""
   },
   "dependencies": {
