@@ -312,29 +312,44 @@ export const update = mutation({
   },
 });
 
+// Cascade-deletes a task along with everything that points at it: subtasks,
+// label links, activities, and comments. Safe to call from any mutation.
+export async function removeTaskCascade(
+  ctx: MutationCtx,
+  taskId: Id<"tasks">,
+) {
+  const subtasks = await ctx.db
+    .query("subtasks")
+    .withIndex("by_task_and_order", (q) => q.eq("taskId", taskId))
+    .collect();
+  await Promise.all(subtasks.map((s) => ctx.db.delete(s._id)));
+
+  const labelLinks = await ctx.db
+    .query("taskLabels")
+    .withIndex("by_task", (q) => q.eq("taskId", taskId))
+    .collect();
+  await Promise.all(labelLinks.map((l) => ctx.db.delete(l._id)));
+
+  const activities = await ctx.db
+    .query("activities")
+    .withIndex("by_task", (q) => q.eq("taskId", taskId))
+    .collect();
+  await Promise.all(activities.map((a) => ctx.db.delete(a._id)));
+
+  const comments = await ctx.db
+    .query("comments")
+    .withIndex("by_task", (q) => q.eq("taskId", taskId))
+    .collect();
+  await Promise.all(comments.map((c) => ctx.db.delete(c._id)));
+
+  await ctx.db.delete(taskId);
+}
+
 export const remove = mutation({
   args: {
     taskId: v.id("tasks"),
   },
   handler: async (ctx, { taskId }) => {
-    const subtasks = await ctx.db
-      .query("subtasks")
-      .withIndex("by_task_and_order", (q) => q.eq("taskId", taskId))
-      .collect();
-    await Promise.all(subtasks.map((s) => ctx.db.delete(s._id)));
-
-    const labelLinks = await ctx.db
-      .query("taskLabels")
-      .withIndex("by_task", (q) => q.eq("taskId", taskId))
-      .collect();
-    await Promise.all(labelLinks.map((l) => ctx.db.delete(l._id)));
-
-    const activities = await ctx.db
-      .query("activities")
-      .withIndex("by_task", (q) => q.eq("taskId", taskId))
-      .collect();
-    await Promise.all(activities.map((a) => ctx.db.delete(a._id)));
-
-    return await ctx.db.delete(taskId);
+    await removeTaskCascade(ctx, taskId);
   },
 });
